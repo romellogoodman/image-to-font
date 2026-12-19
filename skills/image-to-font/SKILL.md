@@ -17,7 +17,8 @@ in a font editor."
 
 Scripts are in `scripts/`, run with [uv](https://docs.astral.sh/uv/), which fetches Python and the
 libraries by itself: `uv run scripts/itf.py <command> <project> …`. Every command prints JSON and reads
-`--help`. Two programs must be on the machine: `uv` and `potrace` (`brew install potrace`,
+`--help`. Write the command out each time or wrap it in a shell function; a variable holding
+`uv run …/itf.py` is not split into words by zsh and fails. Two programs must be on the machine: `uv` and `potrace` (`brew install potrace`,
 `apt install potrace`, `choco install potrace`). If `glyph-tracer` is installed it is used instead of
 potrace for the outlines and gives a better edge; do not ask the person to install it.
 

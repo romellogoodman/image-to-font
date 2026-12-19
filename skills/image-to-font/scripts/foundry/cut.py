@@ -313,23 +313,26 @@ def split_overhang(sub: np.ndarray, x_off: int, min_width: int) -> list[tuple[in
         if px < 0.02 * total:
             continue                                  # a speck: not worth a box
         xs = np.nonzero(comp.any(axis=0))[0]
-        pieces.append([int(xs.min()), int(xs.max()) + 1])
+        pieces.append([int(xs.min()), int(xs.max()) + 1, px])
         if len(pieces) > 12:
             return whole
     if len(pieces) < 2:
         return whole
     pieces.sort()
     groups = [pieces[0]]
-    for a, b in pieces[1:]:
+    for a, b, px in pieces[1:]:
         g = groups[-1]
         overlap = min(g[1], b) - max(g[0], a)
         if overlap > 0.5 * min(g[1] - g[0], b - a):   # stacked: the same letter
-            g[0], g[1] = min(g[0], a), max(g[1], b)
+            g[0], g[1], g[2] = min(g[0], a), max(g[1], b), g[2] + px
         else:
-            groups.append([a, b])
-    if len(groups) < 2 or any(b - a < min_width for a, b in groups):
+            groups.append([a, b, px])
+    # A letter beside a letter is ink of the same order. A small piece beside a big one
+    # is a chip off it (the worn arm of a T, a broken serif): leave the letter whole.
+    biggest = max(g[2] for g in groups)
+    if len(groups) < 2 or any(b - a < min_width or px < 0.2 * biggest for a, b, px in groups):
         return whole
-    return [(x_off + a, x_off + b) for a, b in groups]
+    return [(x_off + a, x_off + b) for a, b, _ in groups]
 
 
 def survey_page(page: Image.Image, min_line_height: int = 150, min_letter_width: int = 12,

@@ -44,6 +44,14 @@ def test_a_speck_does_not_split_a_letter():
     assert split_overhang(sub, 0, 12) == [(0, 200)]
 
 
+def test_a_chip_beside_a_letter_does_not_split_it():
+    """The worn arm of a T: a piece broken off the side, far smaller than the letter."""
+    sub = np.zeros((200, 200), dtype=bool)
+    sub[10:190, 60:200] = True                      # the letter
+    sub[10:40, 0:50] = True                         # a detached piece of its arm, 6% of its ink
+    assert split_overhang(sub, 0, 12) == [(0, 200)]
+
+
 def test_cut_leaves_the_neighbour_out(tmp_path):
     src = tmp_path / "in.png"
     _page(_overhang).save(src)

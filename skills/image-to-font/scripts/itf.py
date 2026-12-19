@@ -163,7 +163,7 @@ def main():
     p.add_argument("--band", type=int, required=True)
     p.add_argument("--text", required=True, help="a character per box; [fi] several touching letters in one box; ? unreadable; ~ not a letter. Spaces are free")
     p.add_argument("--line", required=True, help="a name for this size of lettering, e.g. main, small. Bands at one size share a name")
-    p.add_argument("--by", default="claude", help="who read it: claude | human")
+    p.add_argument("--by", default="agent", help="who read it: agent | human, or the agent's name (e.g. codex)")
     p.set_defaults(fn=cmd_label)
 
     p = sub.add_parser("unlabel", help="drop a band's letters so it can be read again")

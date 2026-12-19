@@ -388,7 +388,7 @@ def survey_sheet(page: Image.Image, lines: list[dict], width: int = 1400) -> Ima
 
 def band_crop(page: Image.Image, band: dict, width: int = 1600, margin_frac: float = 0.25) -> Image.Image:
     """One band, cropped with a margin, letter boxes numbered 1..n left to
-    right — the picture a reader (a person or Claude) turns into text, one
+    right — the picture a reader (a person or an agent) turns into text, one
     character per box."""
     L = band["letters"]
     if not L:
@@ -485,7 +485,8 @@ def label(face: Face, leaf: int, band: int, text: str, line: str,
     an alternate named <glyph>.<line>, then <glyph>.<line>_2, ... — so label
     the largest size first and the default glyph comes from the best scan.
     A box already covered by a manifest row keeps that row unchanged.
-    `by` records who read the line: human, ocr, claude, or claude+ocr (both agreed).
+    `by` records who read the line: human, ocr, agent (or the agent's name), or
+    agent+ocr (both agreed).
     """
     survey_path = face.specimens / f"leaf{leaf:04d}_survey.json"
     if not survey_path.exists():

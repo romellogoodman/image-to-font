@@ -32,4 +32,5 @@ Rules that keep labels true:
 - `--line` is a name for one size of lettering (`main`, `small`, `72pt`). Two bands share it only when
   they were set at the same size, such as a line of capitals over a line of lowercase. Letters on one
   line name share one scale, taken from its capitals.
-- `--by human` when the person read the line to you; the default records that you did.
+- `--by human` when the person read the line to you. The default, `agent`, records that you did; pass
+  your own name instead (`--by codex`) if you like.

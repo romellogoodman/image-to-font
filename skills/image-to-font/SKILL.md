@@ -15,12 +15,18 @@ to finish. Say this at the start, in plain words, so nobody expects a complete f
 "You'll get a font with just the letters in your image, roughly spaced, plus a source file you can finish
 in a font editor."
 
-Scripts are in `scripts/`, run with [uv](https://docs.astral.sh/uv/), which fetches Python and the
-libraries by itself: `uv run scripts/itf.py <command> <project> …`. Every command prints JSON and reads
+Paths here (`scripts/`, `references/`) are relative to the folder holding this SKILL.md. Run the
+script by its full path from wherever the person's files are, with [uv](https://docs.astral.sh/uv/),
+which fetches Python and the libraries by itself: `uv run <skill folder>/scripts/itf.py <command>
+<project> …`. Below it is written `itf.py` for short. Every command prints JSON and reads
 `--help`. Write the command out each time or wrap it in a shell function; a variable holding
 `uv run …/itf.py` is not split into words by zsh and fails. Two programs must be on the machine: `uv` and `potrace` (`brew install potrace`,
 `apt install potrace`, `choco install potrace`). If `glyph-tracer` is installed it is used instead of
 potrace for the outlines and gives a better edge; do not ask the person to install it.
+
+You must be able to look at images: the image, the survey sheet, the band pictures and the proofs.
+If you cannot open an image file, say so at the start and have the person read each band picture to
+you, then label it with `--by human`. Never label a band you have not seen.
 
 ## Steps
 

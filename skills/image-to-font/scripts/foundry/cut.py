@@ -428,7 +428,10 @@ def survey(face: Face, leaf: int, min_line_height: int = 150, min_letter_width: 
 _NAMES = {"0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five",
           "6": "six", "7": "seven", "8": "eight", "9": "nine", "&": "ampersand",
           ".": "period", ",": "comma", "-": "hyphen", "'": "quotesingle", "!": "exclam",
-          "?": "question", ":": "colon", ";": "semicolon", "$": "dollar",
+          "?": "question", "~": "asciitilde", "[": "bracketleft", "]": "bracketright", "\\": "backslash",
+          "(": "parenleft", ")": "parenright", "/": "slash", "\"": "quotedbl", "%": "percent", "@": "at",
+          "#": "numbersign", "*": "asterisk", "+": "plus", "=": "equal", "é": "eacute", "É": "Eacute",
+          "Æ": "AE", "æ": "ae", "Œ": "OE", "œ": "oe", ":": "colon", ";": "semicolon", "$": "dollar",
           "ä": "adieresis", "ö": "odieresis", "ü": "udieresis", "ß": "germandbls",
           "Ä": "Adieresis", "Ö": "Odieresis", "Ü": "Udieresis", "ſ": "longs",
           "Ǝ": "Ereversed"}   # a wood block printed backwards on leaf 892 (U+018E)
@@ -447,12 +450,16 @@ def category_of(ch: str) -> str:
 def reading_tokens(text: str) -> list[str]:
     """One token per survey box. A letter is itself; `[fi]` is one box that
     holds several touching letters; `?` an unreadable box; `~` a box that is
-    not a letter (a speck, a rule end). Spaces separate words and have no box."""
+    not a letter (a speck, a rule end). Spaces separate words and have no box.
+    A backslash makes the next character itself: `\\?` is a question mark."""
     out, i = [], 0
     while i < len(text):
         c = text[i]
         if c.isspace():
             i += 1
+        elif c == "\\" and i + 1 < len(text):
+            out.append(text[i:i + 2])                 # \? \~ \[ \] \\ : that character itself
+            i += 2
         elif c == "[":
             j = text.index("]", i)
             out.append(text[i:j + 1])
@@ -465,7 +472,8 @@ def reading_tokens(text: str) -> list[str]:
 
 def printed_text(reading: str) -> str:
     """The reading as the words on the page: brackets opened, skips dropped."""
-    return re.sub(r"[\[\]~]", "", reading)
+    return "".join(t[1] if t.startswith("\\") and len(t) == 2 else t.strip("[]")
+                   for t in re.findall(r"\\.|\[[^\]]*\]|\s+|.", reading) if t != "~")
 
 
 def label(face: Face, leaf: int, band: int, text: str, line: str,
@@ -495,7 +503,9 @@ def label(face: Face, leaf: int, band: int, text: str, line: str,
     names = {e.glyph for e in entries}
     added, kept = [], []
     for ch, L in zip(chars, ln["letters"]):
-        if len(ch) != 1 or ch in "?~":
+        if len(ch) == 2 and ch[0] == "\\":
+            ch = ch[1]                                # an escaped ? ~ [ ] or \
+        elif len(ch) != 1 or ch in "?~":
             continue                                  # not one letter in this box: no glyph from it
         # same glyph if each box holds the other's center (a hand-drawn rough box
         # can be wide enough to swallow a neighbor; its center still says which)
@@ -509,7 +519,8 @@ def label(face: Face, leaf: int, band: int, text: str, line: str,
             existing.category = existing.category or category_of(ch)
             kept.append(existing.glyph)
             continue
-        base = _NAMES.get(ch, ch)
+        # letters and figures are named by themselves; anything else without a known name by its code point
+        base = _NAMES.get(ch) or (ch if ch.isascii() and ch.isalnum() else f"uni{ord(ch):04X}")
         name = base
         if name in names:
             name = f"{base}.{line}"

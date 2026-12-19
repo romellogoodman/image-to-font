@@ -3,7 +3,7 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from foundry.cut import add, cut, label, split_overhang, survey, survey_page
+from foundry.cut import add, cut, label, printed_text, reading_tokens, split_overhang, survey, survey_page
 from foundry.face import Face
 
 
@@ -76,3 +76,9 @@ def test_add_prepares_any_image(tmp_path):
     assert page.mean() > 128                                       # dark letters on light now
     assert f.load()["source"]["pages"][0]["source"] == "a screenshot"
     assert (f.specimens / "page0001_original.png").exists()
+
+
+def test_reading_tokens_and_escapes():
+    assert reading_tokens("Pre[ci]ous ~ 82") == ["P", "r", "e", "[ci]", "o", "u", "s", "~", "8", "2"]
+    assert reading_tokens(r"Why\? ?") == ["W", "h", "y", "\\?", "?"]          # a real question mark, then an unreadable box
+    assert printed_text(r"Pre[ci]ous ~ 82 Why\?") == "Precious  82 Why?"

@@ -65,9 +65,24 @@ def cmd_label(a):
 def cmd_unlabel(a):
     """Drop a band's rows so it can be read again."""
     face = Face(a.project)
-    keep = [e for e in face.read_manifest() if not (e.leaf == a.page and e.band == str(a.band))]
-    dropped = len(face.read_manifest()) - len(keep)
+    from foundry.face import fname
+    from foundry.sort import ufo_path
+    gone = [e.glyph for e in face.read_manifest() if e.leaf == a.page and e.band == str(a.band)]
+    keep = [e for e in face.read_manifest() if e.glyph not in gone]
+    dropped = len(gone)
     face.write_manifest(keep)
+    # a glyph the manifest no longer names would stay in the UFO and the font: take it out, with its cut and traces
+    if ufo_path(face).exists():
+        import ufoLib2
+        font = ufoLib2.Font.open(ufo_path(face))
+        for g in gone:
+            if g in font:
+                del font[g]
+        font.save(ufo_path(face), overwrite=True)
+    for g in gone:
+        for f in [*face.glyphs.glob(f"{fname(g)}.*"), *face.glyphs.glob(f"{fname(g)}_raw.*"),
+                  face.svg_potrace / f"{fname(g)}.svg", face.svg_glyph_tracer / f"{fname(g)}.svg"]:
+            f.unlink(missing_ok=True)
     data = face.load()
     data["specimen_lines"] = [s for s in data.get("specimen_lines", [])
                               if not (s.get("leaf") == a.page and s.get("band") == a.band)]

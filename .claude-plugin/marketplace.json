@@ -1,0 +1,11 @@
+{
+  "name": "image-to-font",
+  "owner": { "name": "Romello Goodman" },
+  "plugins": [
+    {
+      "name": "image-to-font",
+      "source": "./",
+      "description": "Turn any image of letters into a font."
+    }
+  ]
+}

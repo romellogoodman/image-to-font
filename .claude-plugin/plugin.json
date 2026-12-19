@@ -1,0 +1,8 @@
+{
+  "name": "image-to-font",
+  "version": "0.1.0",
+  "description": "Turn any image of letters into a font: finds the letters, traces each one, and delivers a font, an editable UFO and proofs.",
+  "author": { "name": "Romello Goodman", "url": "https://www.romellogoodman.com" },
+  "license": "MIT",
+  "keywords": ["fonts", "typography", "type-design", "tracing", "ufo"]
+}

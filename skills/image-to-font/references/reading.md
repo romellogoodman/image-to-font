@@ -1,0 +1,31 @@
+# Reading a band
+
+Open the band's picture (`specimens/page0001_band2.png`). Each box has a number under it, 1 to n, left
+to right. Write one token per box, in order.
+
+| Token | Means | What happens |
+|---|---|---|
+| `A` `g` `7` `&` `é` | That character | A glyph is made |
+| `[fi]` | Several letters touching in one box | Counted, no glyph |
+| `?` | A letter you cannot read with confidence | Counted, no glyph |
+| `~` | Not a letter: an ornament, a rule, a blot, half of a broken letter | Counted, no glyph |
+| space | A gap between words | No box; spacing uses it to skip word gaps |
+
+`--text "Pre[ci]ous ~ 82"` is ten boxes: P r e [ci] o u s ~ 8 2.
+
+Rules that keep labels true:
+
+- Count the boxes in the picture before you write. The command refuses a wrong count; do not pad with
+  `~` to make it fit. Find the box you misread.
+- Read each box as a shape, not the word as a word. Display type misleads: I and l and 1, O and 0, a
+  swash capital, a long s (ſ) that looks like f. If the image is a specimen, its words may be odd on
+  purpose.
+- Capital or lowercase matters and decides how the letter is sized. Small capitals are capitals.
+- An unusual character is given as itself (`ß`, `Æ`, `ſ`). Names known to the scripts are in `_NAMES`
+  in `scripts/foundry/cut.py`; others get the character as the glyph name.
+- Largest lettering first. The first reading of a letter is the font's letter; a second `E` from a
+  smaller line becomes `E.small`, an alternate with no keystroke.
+- `--line` is a name for one size of lettering (`main`, `small`, `72pt`). Two bands share it only when
+  they were set at the same size, such as a line of capitals over a line of lowercase. Letters on one
+  line name share one scale, taken from its capitals.
+- `--by human` when the person read the line to you; the default records that you did.
